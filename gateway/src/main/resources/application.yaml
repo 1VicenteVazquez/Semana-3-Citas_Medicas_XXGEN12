@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: ruta-servicioa
+              uri: lb://servicioa
+              predicates:
+                - Path=/api/saludo/**
+              filters:
+                - StripPrefix=1
+
+            - id: ruta-serviciob
+              uri: lb://serviciob
+              predicates:
+                - Path=/api/mensaje/**
+              filters:
+                - StripPrefix=1
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
