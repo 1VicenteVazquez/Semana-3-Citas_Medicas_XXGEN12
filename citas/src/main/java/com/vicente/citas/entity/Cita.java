@@ -73,14 +73,23 @@ public class Cita {
                 "Los síntomas son requeridos y deben ser entre 20 y 500 caracteres");
     }
 
-    private void validarEliminacionPermitida(){
+    private void validarEliminacionPermitida() {
         validarNoEliminada();
+
+        if (!estadoCita.isEliminable())
+            throw new ConflictoException(
+                    "La cita con estado " + estadoCita +
+                            " no puede eliminarse");
     }
 
-    private void validarActualizacionPermitida(){
+    private void validarActualizacionPermitida() {
         validarNoEliminada();
-    }
 
+        if (!estadoCita.isActualizable())
+            throw new ConflictoException(
+                    "La cita con estado " + estadoCita +
+                            " no puede actualizarse");
+    }
 
     public void actualizar(
             Long idPaciente, Long idMedico,
@@ -102,6 +111,12 @@ public class Cita {
 
         if (nuevoEstado == null)
             throw new DatoInvalidoException("El nuevo estado de la cita es requerido");
+
+        if (!estadoCita.puedeCambiarA(nuevoEstado))
+            throw new ConflictoException(
+                    "La cita con estado " + estadoCita +
+                            " solo puede cambiar a " + estadoCita.puedeCambiar()
+            );
 
         this.estadoCita = nuevoEstado;
     }
