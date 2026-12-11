@@ -147,7 +147,6 @@ public class Medico {
                            Short edad, String email, String telefono,
                            String cedulaProfesional) {
 
-
         validarDatos(
                 nombre, apellidoPaterno, apellidoMaterno,
                 edad, email, telefono, cedulaProfesional);

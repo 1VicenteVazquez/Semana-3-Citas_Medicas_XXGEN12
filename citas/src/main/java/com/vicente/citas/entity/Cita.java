@@ -95,7 +95,7 @@ public class Cita {
             Long idPaciente, Long idMedico,
             LocalDateTime fechaCita, String sintomas) {
 
-        validarNoEliminada();
+        validarActualizacionPermitida();
         validarDatos(idPaciente, idMedico, fechaCita, sintomas);
 
         this.idPaciente = idPaciente;
@@ -107,7 +107,7 @@ public class Cita {
     //---------------------------------
     public void actualizarEstadoCita(EstadoCita nuevoEstado) {
 
-        validarActualizacionPermitida();
+        validarNoEliminada();
 
         if (nuevoEstado == null)
             throw new DatoInvalidoException("El nuevo estado de la cita es requerido");

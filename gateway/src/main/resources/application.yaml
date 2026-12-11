@@ -16,7 +16,7 @@ spring:
               predicates:
                 - Path=/api/medicos/**
               filters:
-                - StripPrefix=1
+                - StripPrefix=2
 
             - id: ruta-citas
               uri: lb://citas
@@ -24,6 +24,14 @@ spring:
                 - Path=/api/citas/**
               filters:
                 - StripPrefix=2
+
+            - id: ruta-pacientes
+              uri: lb://pacientes
+              predicates:
+                - Path=/api/pacientes/**
+              filters:
+                - StripPrefix=1
+
 
 eureka:
   client:

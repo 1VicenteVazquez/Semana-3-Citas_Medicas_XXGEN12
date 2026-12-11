@@ -31,6 +31,7 @@ public record MedicoRequest(
         @Schema(description = "Correo electronico de medico", example = "chistian.garcia@example.com")
         @NotBlank(message = "El email es requerido")
         @Email(message = "El email debe tener el formato correcto (correo@dominio)")
+        @Size(max = 100, message = "El email no puede exceder 100 caracteres")
         String email,
 
         @Schema(description = "Numero de telefonico de contacto. Debe contener exactamente 10 dijitos.",
