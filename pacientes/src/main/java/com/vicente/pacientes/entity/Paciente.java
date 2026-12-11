@@ -28,8 +28,7 @@ import java.util.Locale;
 @Builder
 public class Paciente {
 
-    private static final String PATRON_EMAIL =
-            "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
+    private static final String PATRON_EMAIL = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
     private static final String PATRON_TELEFONO = "^[0-9]{10}$";
 
     @Id
@@ -70,8 +69,9 @@ public class Paciente {
     @Column(name = "DIRECCION", length = 150, nullable = false)
     private String direccion;
 
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM) //@JdbcTypeCode(SqlTypes.NAMED_ENUM): (Hibernate 6) indica que en la BD la columna es un tipo ENUM nativo con nombre, no un VARCHAR/entero.Sin esto, Hibernate enviaría el valor como texto y la BD podría rechazarlo.
+    @Enumerated(EnumType.STRING) //guarda el NOMBRE del enum ("ACTIVO") en lugar de su posición (ORDINAL)
+
     @Column(name = "ESTADO_REGISTRO", nullable = false)
     private EstadoRegistro estadoRegistro;
 
@@ -86,6 +86,7 @@ public class Paciente {
             String telefono,
             String direccion) {
 
+        // Valida y normaliza (trim, email en minúsculas) antes de construir el objeto.
         DatosPaciente datos = validarDatos(
                 nombre, apellidoPaterno, apellidoMaterno, edad,
                 peso, estatura, email, telefono, direccion);
@@ -103,7 +104,7 @@ public class Paciente {
                 .numExpediente(generarNumExpediente(datos.telefono()))
                 .telefono(datos.telefono())
                 .direccion(datos.direccion())
-                .estadoRegistro(EstadoRegistro.ACTIVO)
+                .estadoRegistro(EstadoRegistro.ACTIVO) // Todo paciente nuevo nace activo.
                 .build();
     }
 

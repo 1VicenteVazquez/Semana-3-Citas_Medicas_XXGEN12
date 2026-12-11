@@ -35,8 +35,8 @@ public class MedicoController extends CrudController<MedicoRequest, MedicoRespon
     }
 
     @PutMapping("/{idMedico}/disponibilidad/{idDisponibilidad}")
-    @Operation(summary = "Actualizar disponibilidad del médico" +
-            "(no es endpoint libre, debe gestionarlo el sistema de Citas)")
+    @Operation(summary = "Actualizar manualmente la disponibilidad del médico",
+            description = "Solo se permite cuando el médico no tiene citas activas.")
     @ApiResponse(responseCode = "204", description = "Disponibilidad del médico actualizada")
     @ApiResponse(responseCode = "409", description = "La disponibilidad del médico no puede " +
             "actualizarse por regla de negocio",
@@ -50,4 +50,20 @@ public class MedicoController extends CrudController<MedicoRequest, MedicoRespon
 
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(summary = "Sincronizar disponibilidad desde Citas",
+            description = "Uso interno para reflejar el estado actual de una cita.")
+    @ApiResponse(responseCode = "204", description = "Disponibilidad sincronizada")
+    @ApiResponse(responseCode = "404", description = "Médico activo no encontrado",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemaDoc.class)))
+    @PutMapping("/integridad/citas/medicos/{idMedico}/disponibilidad/{idDisponibilidad}")
+    public ResponseEntity<Void> actualizarDisponibilidadDesdeCita(
+            @PathVariable @Positive Long idMedico,
+            @PathVariable @Positive Long idDisponibilidad) {
+
+        service.actualizarDisponibilidadDesdeCita(idMedico, idDisponibilidad);
+        return ResponseEntity.noContent().build();
+    }
+
 }

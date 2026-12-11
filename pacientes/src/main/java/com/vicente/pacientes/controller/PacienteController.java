@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/pacientes")
+@RequestMapping("/pacientes/")
 @Validated
 @Tag(name = "API Pacientes", description = "Métodos para la gestión de pacientes")
 public class PacienteController

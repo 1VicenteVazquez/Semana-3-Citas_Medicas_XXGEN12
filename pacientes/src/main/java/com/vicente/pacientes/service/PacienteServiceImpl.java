@@ -5,6 +5,7 @@ import com.vicente.commons.dto.pacientes.PacienteResponse;
 import com.vicente.commons.enums.EstadoRegistro;
 import com.vicente.commons.exceptions.ConflictoException;
 import com.vicente.commons.exceptions.RecursoNoEncontradoException;
+import com.vicente.pacientes.client.CitasClient;
 import com.vicente.pacientes.entity.Paciente;
 import com.vicente.pacientes.mapper.PacienteMapper;
 import com.vicente.pacientes.repository.PacienteRepository;
@@ -23,6 +24,7 @@ public class PacienteServiceImpl implements PacienteService {
 
     private final PacienteRepository pacienteRepository;
     private final PacienteMapper pacienteMapper;
+    private final CitasClient citasClient;
 
     @Override
     @Transactional(readOnly = true)
@@ -63,6 +65,7 @@ public class PacienteServiceImpl implements PacienteService {
     @Override
     public PacienteResponse actualizar(PacienteRequest request, Long id) {
         Paciente paciente = obtenerPacienteActivoPorId(id);
+        validarSinCitasBloqueantes(id);
         validarDatosUnicos(request, id);
 
         log.info("Actualizando paciente activo con id: {}", id);
@@ -84,6 +87,7 @@ public class PacienteServiceImpl implements PacienteService {
     @Override
     public void eliminar(Long id) {
         Paciente paciente = obtenerPacienteActivoPorId(id);
+        validarSinCitasBloqueantes(id);
         log.info("Eliminando lógicamente el paciente activo con id: {}", id);
         paciente.eliminarLogicamente();
         log.info("Paciente con id: {} eliminado lógicamente", id);
@@ -93,6 +97,13 @@ public class PacienteServiceImpl implements PacienteService {
         return pacienteRepository.findByIdAndEstadoRegistro(id, EstadoRegistro.ACTIVO)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Paciente activo no encontrado con id: " + id));
+    }
+
+    private void validarSinCitasBloqueantes(Long idPaciente) {
+        if (citasClient.consultarCitasBloqueantes(idPaciente).bloqueado()) {
+            throw new ConflictoException(
+                    "El paciente tiene citas confirmadas o en curso y no puede actualizarse ni eliminarse");
+        }
     }
 
     private void validarDatosUnicos(PacienteRequest request, Long idActual) {
